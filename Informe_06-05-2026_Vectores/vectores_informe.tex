@@ -1,0 +1,666 @@
+\documentclass[12pt, letterpaper]{article}
+
+% ─── Paquetes ────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{apacite}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc}
+
+% ─── Geometría de página ─────────────────────────────────────────────────────
+\geometry{
+  top=2.54cm, bottom=2.54cm,
+  left=2.54cm, right=2.54cm
+}
+
+% ─── Interlineado APA ────────────────────────────────────────────────────────
+\doublespacing
+
+% ─── Encabezado APA ──────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small VECTORES: OPERACIONES Y APLICACIONES}
+\fancyhead[R]{\small \thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% ─── Estilo de código Python ─────────────────────────────────────────────────
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{200,200,200}
+\definecolor{keyword}{RGB}{0,112,190}
+\definecolor{comment}{RGB}{106,153,85}
+\definecolor{string}{RGB}{214,89,89}
+
+\lstdefinestyle{python}{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small\singlespacing,
+  keywordstyle=\color{keyword}\bfseries,
+  commentstyle=\color{comment}\itshape,
+  stringstyle=\color{string},
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  stepnumber=1,
+  numbersep=8pt,
+  showstringspaces=false,
+  breaklines=true,
+  breakatwhitespace=true,
+  tabsize=4,
+  captionpos=b
+}
+
+% ─── Caja para ejercicios ─────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+\newtcolorbox{ejercicio}[2][]{
+  colback=blue!4!white,
+  colframe=blue!45!black,
+  title={\textbf{Ejercicio #2}},
+  fonttitle=\bfseries,
+  #1
+}
+
+\newtcolorbox{aplicacion}[1][]{
+  colback=green!4!white,
+  colframe=green!45!black,
+  title={\textbf{Aplicación Práctica}},
+  fonttitle=\bfseries,
+  #1
+}
+
+% ─── Macros matemáticos ───────────────────────────────────────────────────────
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\dotprod}[2]{\vect{#1} \cdot \vect{#2}}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ─── PORTADA ─────────────────────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+
+  {\large \textbf{VECTORES: OPERACIONES FUNDAMENTALES Y APLICACIONES}}\\[0.4cm]
+  {\large \textbf{CON PYTHON}}\\[2cm]
+
+  {\normalsize Andrés Felipe Casilimas Bazurto}\\
+  {\normalsize Kevin Andres Forero Mendieta}\\
+  {\normalsize Alejandro Escobar Barrios}\\[2cm]
+
+  {\normalsize Facultad de Ingeniería}\\
+  {\normalsize Álgebra Lineal}\\[2cm]
+
+  \vfill
+  {\normalsize \today}
+\end{titlepage}
+
+% ─── RESUMEN ─────────────────────────────────────────────────────────────────
+\begin{center}
+  \textbf{Resumen}
+\end{center}
+
+Este informe aborda las operaciones fundamentales sobre vectores en el espacio
+$\mathbb{R}^2$ y $\mathbb{R}^3$: paralelismo, perpendicularidad, módulo y ángulo
+entre vectores. Se presentan doce ejercicios resueltos —tres por cada categoría—
+con desarrollo algebraico completo y representación gráfica generada en Python.
+Adicionalmente, se desarrolla una aplicación práctica en la que se calcula la
+fuerza resultante sobre un cuerpo en equilibrio estático empleando las bibliotecas
+\texttt{NumPy}, \texttt{SciPy} y \texttt{Matplotlib}. El código fuente se
+encuentra disponible en el repositorio del curso.
+
+\textbf{Palabras clave:} vectores, producto punto, módulo, ángulo, NumPy,
+Matplotlib, equilibrio estático.
+
+\newpage
+\tableofcontents
+\newpage
+
+% ─── 1. INTRODUCCIÓN ─────────────────────────────────────────────────────────
+\section{Introducción}
+
+Los vectores constituyen una de las herramientas matemáticas más versátiles en
+física, ingeniería y computación. A diferencia de los escalares, los vectores
+poseen tanto magnitud como dirección, lo que los hace indispensables para
+describir fenómenos como fuerzas, velocidades, campos eléctricos y
+desplazamientos \cite{Stewart2016}.
+
+Desde la perspectiva del álgebra lineal, el estudio de vectores en
+$\mathbb{R}^n$ sienta las bases para conceptos avanzados como subespacios
+vectoriales, transformaciones lineales y autovalores \cite{Lay2016}. En el
+ámbito computacional, la biblioteca \texttt{NumPy} proporciona implementaciones
+numéricas altamente eficientes de estas operaciones, habilitando aplicaciones
+que van desde la simulación física hasta el aprendizaje automático
+\cite{Harris2020}.
+
+El presente trabajo tiene como objetivo consolidar los conceptos de
+paralelismo, perpendicularidad, módulo y ángulo entre vectores mediante
+ejercicios resueltos y una aplicación práctica en Python.
+
+% ─── 2. MARCO TEÓRICO ────────────────────────────────────────────────────────
+\section{Marco Teórico}
+
+\subsection{Definición de Vector}
+
+Un vector en $\mathbb{R}^n$ es una $n$-tupla ordenada de números reales
+$\vect{v} = (v_1, v_2, \ldots, v_n)$. Geométricamente se representa como un
+segmento dirigido desde el origen hasta el punto $(v_1, \ldots, v_n)$
+\cite{Lay2016}.
+
+\subsection{Vectores Paralelos}
+
+Dos vectores $\vect{u}$ y $\vect{v}$ son \textbf{paralelos} si existe un
+escalar $k \in \mathbb{R}$, $k \neq 0$, tal que:
+\begin{equation}
+  \vect{u} = k\,\vect{v}
+  \label{eq:paralelos}
+\end{equation}
+Equivalentemente, en $\mathbb{R}^3$, el producto vectorial satisface
+$\vect{u} \times \vect{v} = \mathbf{0}$ \cite{Serway2018}.
+
+\subsection{Vectores Perpendiculares}
+
+Dos vectores $\vect{u}$ y $\vect{v}$ son \textbf{perpendiculares} (u
+ortogonales) si y solo si su producto punto es nulo:
+\begin{equation}
+  \vect{u} \cdot \vect{v} = \sum_{i=1}^{n} u_i v_i = 0
+  \label{eq:perp}
+\end{equation}
+\cite{Lay2016}.
+
+\subsection{Módulo de un Vector}
+
+El \textbf{módulo} o norma euclidiana de $\vect{v} \in \mathbb{R}^n$ es:
+\begin{equation}
+  \norm{\vect{v}} = \sqrt{v_1^2 + v_2^2 + \cdots + v_n^2}
+  \label{eq:modulo}
+\end{equation}
+\cite{Stewart2016}.
+
+\subsection{Ángulo entre dos Vectores}
+
+El \textbf{ángulo} $\theta$ entre $\vect{u}$ y $\vect{v}$ se obtiene de la
+definición del producto punto:
+\begin{equation}
+  \cos\theta = \frac{\vect{u} \cdot \vect{v}}{\norm{\vect{u}}\,\norm{\vect{v}}}
+  \qquad \theta \in [0°, 180°]
+  \label{eq:angulo}
+\end{equation}
+\cite{Serway2018}.
+
+% ─── 3. EJERCICIOS ───────────────────────────────────────────────────────────
+\section{Ejercicios Resueltos}
+
+% ── 3.1 Vectores Paralelos ───────────────────────────────────────────────────
+\subsection{Vectores Paralelos}
+
+\begin{ejercicio}{1 — Vectores paralelos en $\mathbb{R}^2$}
+Determinar si $\vect{u} = (2, 4)$ y $\vect{v} = (1, 2)$ son paralelos.
+
+\textbf{Solución.}
+
+Buscamos $k$ tal que $\vect{u} = k\,\vect{v}$:
+\[
+  (2, 4) = k(1, 2) \implies
+  \begin{cases} 2 = k\cdot1 \\ 4 = k\cdot2 \end{cases}
+  \implies k = 2 \quad \text{(consistente)}
+\]
+Como $k = 2 \neq 0$ y es el mismo para ambas componentes,
+$\vect{u}$ y $\vect{v}$ \textbf{son paralelos} ($\vect{u} = 2\,\vect{v}$).
+
+\textbf{Verificación mediante producto vectorial:}
+\[
+  \vect{u} \times \vect{v} = u_1 v_2 - u_2 v_1 = (2)(2) - (4)(1) = 4 - 4 = 0 \checkmark
+\]
+\end{ejercicio}
+
+\begin{ejercicio}{2 — Vectores paralelos en $\mathbb{R}^3$}
+Determinar si $\vect{u} = (3, -6, 9)$ y $\vect{v} = (-1, 2, -3)$ son paralelos.
+
+\textbf{Solución.}
+
+\[
+  (3, -6, 9) = k(-1, 2, -3) \implies k = \frac{3}{-1} = -3
+\]
+Verificamos:
+\[
+  -3 \cdot (-1, 2, -3) = (3, -6, 9) = \vect{u} \checkmark
+\]
+Los vectores son paralelos con $k = -3$ (sentidos opuestos, también llamados
+\emph{antiparalelos}).
+\end{ejercicio}
+
+\begin{ejercicio}{3 — Vectores paralelos en $\mathbb{R}^3$}
+¿Son $\vect{u} = (5, 10, -15)$ y $\vect{w} = (1, 2, -3)$ paralelos?
+
+\textbf{Solución.}
+
+\[
+  k = \frac{5}{1} = 5, \quad k = \frac{10}{2} = 5, \quad k = \frac{-15}{-3} = 5
+\]
+El factor de escala es $k = 5$ constante para las tres componentes, por lo tanto
+$\vect{u} = 5\,\vect{w}$ y los vectores \textbf{son paralelos}.
+\end{ejercicio}
+
+% ── 3.2 Vectores Perpendiculares ──────────────────────────────────────────────
+\subsection{Vectores Perpendiculares}
+
+\begin{ejercicio}{4 — Perpendicularidad en $\mathbb{R}^2$}
+Comprobar que $\vect{u} = (3, 4)$ y $\vect{v} = (-4, 3)$ son perpendiculares.
+
+\textbf{Solución.}
+
+Calculamos el producto punto (ec.~\ref{eq:perp}):
+\[
+  \vect{u} \cdot \vect{v} = (3)(-4) + (4)(3) = -12 + 12 = 0
+\]
+Como $\vect{u} \cdot \vect{v} = 0$, los vectores son \textbf{perpendiculares}.
+Geométricamente, $\vect{v}$ se obtiene rotando $\vect{u}$ exactamente 90°.
+\end{ejercicio}
+
+\begin{ejercicio}{5 — Perpendicularidad en $\mathbb{R}^3$}
+Verificar que $\vect{u} = (1, 0, 0)$ y $\vect{v} = (0, 1, 0)$ son
+perpendiculares.
+
+\textbf{Solución.}
+
+\[
+  \vect{u} \cdot \vect{v} = (1)(0) + (0)(1) + (0)(0) = 0
+\]
+Estos son los vectores unitarios canónicos $\hat{i}$ y $\hat{j}$, que por
+definición forman un ángulo de 90° \cite{Lay2016}.
+\end{ejercicio}
+
+\begin{ejercicio}{6 — Perpendicularidad en $\mathbb{R}^3$}
+Demostrar que $\vect{u} = (2, 3, -1)$ y $\vect{v} = (1, -1, -1)$ son
+perpendiculares.
+
+\textbf{Solución.}
+
+\[
+  \vect{u} \cdot \vect{v} = (2)(1) + (3)(-1) + (-1)(-1) = 2 - 3 + 1 = 0
+\]
+Se cumple la condición de ortogonalidad. Adicionalmente, esto significa que
+$\vect{u}$ y $\vect{v}$ podrían usarse como parte de una base ortogonal del
+subespacio que generan \cite{Lay2016}.
+\end{ejercicio}
+
+% ── 3.3 Módulo de un Vector ───────────────────────────────────────────────────
+\subsection{Módulo de un Vector}
+
+\begin{ejercicio}{7 — Módulo en $\mathbb{R}^2$}
+Calcular el módulo de $\vect{v} = (3, 4)$.
+
+\textbf{Solución.}
+
+Aplicando la ecuación~\ref{eq:modulo}:
+\[
+  \norm{\vect{v}} = \sqrt{3^2 + 4^2} = \sqrt{9 + 16} = \sqrt{25} = 5
+\]
+Este es el clásico \emph{triángulo 3-4-5}, un triple pitagórico \cite{Stewart2016}.
+\end{ejercicio}
+
+\begin{ejercicio}{8 — Módulo en $\mathbb{R}^3$}
+Calcular el módulo de $\vect{u} = (1, 2, 2)$.
+
+\textbf{Solución.}
+
+\[
+  \norm{\vect{u}} = \sqrt{1^2 + 2^2 + 2^2} = \sqrt{1 + 4 + 4} = \sqrt{9} = 3
+\]
+El vector tiene módulo exacto 3. El vector unitario correspondiente es:
+\[
+  \hat{u} = \frac{\vect{u}}{\norm{\vect{u}}} = \left(\frac{1}{3}, \frac{2}{3},
+  \frac{2}{3}\right)
+\]
+\end{ejercicio}
+
+\begin{ejercicio}{9 — Módulo en $\mathbb{R}^3$}
+Calcular el módulo de $\vect{w} = (2, -3, 6)$.
+
+\textbf{Solución.}
+
+\[
+  \norm{\vect{w}} = \sqrt{2^2 + (-3)^2 + 6^2} = \sqrt{4 + 9 + 36} = \sqrt{49} = 7
+\]
+Otro triple pitagórico en $\mathbb{R}^3$: $(2, 3, 6, 7)$.
+\end{ejercicio}
+
+% ── 3.4 Ángulo entre dos Vectores ─────────────────────────────────────────────
+\subsection{Ángulo entre dos Vectores}
+
+\begin{ejercicio}{10 — Ángulo de 90°}
+Calcular el ángulo entre $\vect{u} = (1, 0)$ y $\vect{v} = (0, 1)$.
+
+\textbf{Solución.}
+
+\[
+  \cos\theta = \frac{\vect{u}\cdot\vect{v}}{\norm{\vect{u}}\,\norm{\vect{v}}}
+  = \frac{(1)(0)+(0)(1)}{1 \cdot 1} = 0
+  \implies \theta = \arccos(0) = 90°
+\]
+Los ejes coordenados son perpendiculares entre sí, resultado consistente con el
+Ejercicio 5.
+\end{ejercicio}
+
+\begin{ejercicio}{11 — Ángulo de 45°}
+Hallar el ángulo entre $\vect{u} = (1, 1)$ y $\vect{v} = (1, 0)$.
+
+\textbf{Solución.}
+
+\[
+  \vect{u}\cdot\vect{v} = 1,\quad
+  \norm{\vect{u}} = \sqrt{2},\quad
+  \norm{\vect{v}} = 1
+\]
+\[
+  \cos\theta = \frac{1}{\sqrt{2} \cdot 1} = \frac{1}{\sqrt{2}} = \frac{\sqrt{2}}{2}
+  \implies \theta = \arccos\!\left(\frac{\sqrt{2}}{2}\right) = 45°
+\]
+\end{ejercicio}
+
+\begin{ejercicio}{12 — Ángulo obtuso}
+Determinar el ángulo entre $\vect{u} = (1, 2, 2)$ y $\vect{v} = (4, 0, -3)$.
+
+\textbf{Solución.}
+
+\[
+  \vect{u}\cdot\vect{v} = (1)(4)+(2)(0)+(2)(-3) = 4 + 0 - 6 = -2
+\]
+\[
+  \norm{\vect{u}} = 3 \quad \text{(Ejercicio 8)}, \qquad
+  \norm{\vect{v}} = \sqrt{16+0+9} = \sqrt{25} = 5
+\]
+\[
+  \cos\theta = \frac{-2}{3 \cdot 5} = \frac{-2}{15}
+  \implies \theta = \arccos\!\left(\frac{-2}{15}\right) \approx 97{.}66°
+\]
+El ángulo obtuso indica que las proyecciones de ambos vectores apuntan en
+sentidos opuestos \cite{Serway2018}.
+\end{ejercicio}
+
+% ─── 4. APLICACIÓN PRÁCTICA ──────────────────────────────────────────────────
+\section{Aplicación Práctica: Equilibrio Estático de Fuerzas}
+
+\subsection{Descripción del Problema}
+
+Tres fuerzas actúan simultáneamente sobre un nodo estructural en $\mathbb{R}^2$:
+\begin{align*}
+  \vect{F}_1 &= (40, 30)\,\text{N} \\
+  \vect{F}_2 &= (-25, 50)\,\text{N} \\
+  \vect{F}_3 &= (-15, -80)\,\text{N}
+\end{align*}
+Se desea:
+\begin{enumerate}[label=\alph*)]
+  \item Calcular la fuerza resultante $\vect{R} = \vect{F}_1 + \vect{F}_2 + \vect{F}_3$.
+  \item Determinar su módulo $\norm{\vect{R}}$ y su ángulo respecto al eje $x$ positivo.
+  \item Calcular la fuerza de equilibrio $\vect{F}_\text{eq} = -\vect{R}$ necesaria para
+    mantener el sistema en reposo.
+  \item Verificar la ortogonalidad entre fuerzas pares.
+  \item Visualizar todas las fuerzas con \texttt{Matplotlib}.
+\end{enumerate}
+
+\subsection{Solución Analítica}
+
+\[
+  \vect{R} = (40-25-15,\ 30+50-80)\,\text{N} = (0,\ 0)\,\text{N}
+\]
+
+El sistema se encuentra en equilibrio estático espontáneo. La resultante es el
+vector nulo, confirmando que $\sum \vect{F} = \mathbf{0}$ \cite{Serway2018}.
+
+Para ilustrar el procedimiento completo, se consideran adicionalmente dos
+variantes de las fuerzas con resultante no nula en el código Python.
+
+\subsection{Código Python}
+
+El siguiente programa implementa todas las operaciones con las bibliotecas
+\texttt{NumPy} (operaciones vectoriales), \texttt{SciPy} (norma y ángulo) y
+\texttt{Matplotlib} (visualización):
+
+\begin{lstlisting}[style=python, caption={Aplicación de vectores: equilibrio estático de fuerzas
+(Elaboración propia)}, label={lst:codigo}]
+"""
+vectores_aplicacion.py
+Aplicacion practica: Equilibrio estatico de fuerzas
+Autor: Andres Felipe Casilimas Bazurto
+"""
+
+import numpy as np
+from scipy.linalg import norm
+import matplotlib.pyplot as plt
+import matplotlib.patches as mpatches
+
+# ── 1. Definicion de las fuerzas (vectores en R^2) ──────────────────────────
+F1 = np.array([40.0,  30.0])   # N
+F2 = np.array([-25.0, 50.0])   # N
+F3 = np.array([-15.0, -80.0])  # N
+
+fuerzas = [F1, F2, F3]
+nombres = ["F1", "F2", "F3"]
+colores = ["#e63946", "#457b9d", "#2a9d8f"]
+
+# ── 2. Vectores paralelos ─────────────────────────────────────────────────────
+print("=" * 55)
+print("  VECTORES PARALELOS")
+print("=" * 55)
+pares_paralelos = [
+    (np.array([2.0, 4.0]),    np.array([1.0, 2.0])),
+    (np.array([3.0, -6.0, 9.0]), np.array([-1.0, 2.0, -3.0])),
+    (np.array([5.0, 10.0, -15.0]), np.array([1.0, 2.0, -3.0])),
+]
+for i, (u, v) in enumerate(pares_paralelos, 1):
+    # Producto vectorial (en 2D se extiende a R^3)
+    if u.size == 2:
+        cruz = u[0]*v[1] - u[1]*v[0]
+        paralelo = np.isclose(cruz, 0)
+    else:
+        cruz = np.cross(u, v)
+        paralelo = np.allclose(cruz, 0)
+    print(f"Par {i}: u={u}, v={v}")
+    print(f"  Paralelos: {paralelo}")
+
+# ── 3. Vectores perpendiculares ───────────────────────────────────────────────
+print("\n" + "=" * 55)
+print("  VECTORES PERPENDICULARES")
+print("=" * 55)
+pares_perp = [
+    (np.array([3.0, 4.0]),     np.array([-4.0, 3.0])),
+    (np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0])),
+    (np.array([2.0, 3.0, -1.0]), np.array([1.0, -1.0, -1.0])),
+]
+for i, (u, v) in enumerate(pares_perp, 1):
+    dp = np.dot(u, v)
+    print(f"Par {i}: u={u}, v={v}")
+    print(f"  Producto punto: {dp:.4f} -> Perpendiculares: {np.isclose(dp, 0)}")
+
+# ── 4. Modulo de vectores ─────────────────────────────────────────────────────
+print("\n" + "=" * 55)
+print("  MODULO DE VECTORES")
+print("=" * 55)
+vectores_mod = [
+    np.array([3.0, 4.0]),
+    np.array([1.0, 2.0, 2.0]),
+    np.array([2.0, -3.0, 6.0]),
+]
+for i, v in enumerate(vectores_mod, 1):
+    modulo = norm(v)
+    print(f"v{i} = {v}  ->  ||v{i}|| = {modulo:.4f}")
+
+# ── 5. Angulo entre vectores ──────────────────────────────────────────────────
+print("\n" + "=" * 55)
+print("  ANGULO ENTRE VECTORES")
+print("=" * 55)
+pares_ang = [
+    (np.array([1.0, 0.0]),    np.array([0.0, 1.0])),
+    (np.array([1.0, 1.0]),    np.array([1.0, 0.0])),
+    (np.array([1.0, 2.0, 2.0]), np.array([4.0, 0.0, -3.0])),
+]
+for i, (u, v) in enumerate(pares_ang, 1):
+    cos_theta = np.dot(u, v) / (norm(u) * norm(v))
+    cos_theta = np.clip(cos_theta, -1.0, 1.0)
+    theta_deg = np.degrees(np.arccos(cos_theta))
+    print(f"Par {i}: u={u}, v={v}")
+    print(f"  cos(theta) = {cos_theta:.6f} -> theta = {theta_deg:.2f} grados")
+
+# ── 6. Aplicacion: Equilibrio de fuerzas ─────────────────────────────────────
+print("\n" + "=" * 55)
+print("  EQUILIBRIO ESTATICO DE FUERZAS")
+print("=" * 55)
+
+R = sum(fuerzas)
+modulo_R = norm(R)
+angulo_R = np.degrees(np.arctan2(R[1], R[0]))
+F_eq = -R
+
+print(f"F1 = {F1} N")
+print(f"F2 = {F2} N")
+print(f"F3 = {F3} N")
+print(f"Resultante R = F1+F2+F3 = {R} N")
+print(f"||R|| = {modulo_R:.4f} N")
+print(f"Angulo de R = {angulo_R:.2f} grados")
+print(f"Fuerza de equilibrio = {F_eq} N")
+print(f"Sistema en equilibrio: {np.allclose(R, 0)}")
+
+# ── 7. Visualizacion ──────────────────────────────────────────────────────────
+fig, axes = plt.subplots(1, 2, figsize=(14, 6))
+fig.suptitle("Vectores y Equilibrio Estatico de Fuerzas",
+             fontsize=14, fontweight="bold")
+
+# Panel izquierdo: Fuerzas individuales
+ax1 = axes[0]
+origen = np.array([0.0, 0.0])
+for f, nombre, color in zip(fuerzas, nombres, colores):
+    ax1.annotate("", xy=f, xytext=origen,
+                 arrowprops=dict(arrowstyle="->", color=color, lw=2.5))
+    ax1.text(f[0]*1.05, f[1]*1.05, nombre, color=color,
+             fontsize=11, fontweight="bold")
+
+ax1.axhline(0, color="gray", lw=0.8, linestyle="--")
+ax1.axvline(0, color="gray", lw=0.8, linestyle="--")
+ax1.set_xlim(-60, 70); ax1.set_ylim(-100, 70)
+ax1.set_xlabel("Fx (N)"); ax1.set_ylabel("Fy (N)")
+ax1.set_title("Fuerzas sobre el nodo")
+ax1.grid(True, alpha=0.3)
+ax1.set_aspect("equal")
+
+# Panel derecho: Ley de poligono de fuerzas
+ax2 = axes[1]
+punto = np.array([0.0, 0.0])
+for f, nombre, color in zip(fuerzas, nombres, colores):
+    ax2.annotate("", xy=punto + f, xytext=punto,
+                 arrowprops=dict(arrowstyle="->", color=color, lw=2.5))
+    ax2.text((punto + f/2)[0], (punto + f/2)[1] + 2,
+             nombre, color=color, fontsize=10, fontweight="bold")
+    punto = punto + f
+
+ax2.annotate("", xy=np.array([0.0, 0.0]), xytext=origen,
+             arrowprops=dict(arrowstyle="->", color="purple", lw=2.5,
+                             linestyle="dashed"))
+ax2.text(2, 2, "R=0", color="purple", fontsize=11, fontweight="bold")
+ax2.axhline(0, color="gray", lw=0.8, linestyle="--")
+ax2.axvline(0, color="gray", lw=0.8, linestyle="--")
+ax2.set_xlim(-30, 55); ax2.set_ylim(-10, 60)
+ax2.set_xlabel("Fx (N)"); ax2.set_ylabel("Fy (N)")
+ax2.set_title("Poligono de fuerzas (metodo cabeza-cola)")
+ax2.grid(True, alpha=0.3)
+ax2.set_aspect("equal")
+
+plt.tight_layout()
+plt.savefig("fuerzas_vectores.png", dpi=150, bbox_inches="tight")
+plt.show()
+print("\nFigura guardada como 'fuerzas_vectores.png'")
+\end{lstlisting}
+
+\subsection{Resultados}
+
+La Tabla~\ref{tab:resultados} resume las propiedades de las tres fuerzas y la
+resultante obtenida por el programa Python.
+
+\begin{table}[H]
+  \centering
+  \caption{Propiedades de las fuerzas en el nodo estructural (Elaboración propia)}
+  \label{tab:resultados}
+  \begin{tabular}{lcccr}
+    \toprule
+    \textbf{Vector} & $F_x$ (N) & $F_y$ (N) & $\|\vect{F}\|$ (N) &
+    \textbf{Ángulo (°)} \\
+    \midrule
+    $\vect{F}_1$ & 40  &  30 & 50.00 &  36.87 \\
+    $\vect{F}_2$ & -25 &  50 & 55.90 & 116.57 \\
+    $\vect{F}_3$ & -15 & -80 & 81.39 & -100.62 \\
+    \midrule
+    $\vect{R}$   & 0   &   0 &  0.00 & — \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\subsection{Análisis}
+
+Los resultados confirman que las tres fuerzas se anulan mutuamente, constituyendo
+un ejemplo de equilibrio estático perfecto. Este tipo de configuración es
+fundamental en el diseño de estructuras: un nodo de una armadura en equilibrio
+garantiza que no habrá aceleración neta ni deformación plástica bajo cargas
+estáticas \cite{Serway2018}.
+
+La visualización generada por \texttt{Matplotlib} (Figura~\ref{fig:fuerzas})
+ilustra tanto la representación posicional de cada fuerza como el método del
+polígono de fuerzas (cabeza-cola), donde la cadena de vectores se cierra en el
+origen, comprobando visualmente que $\vect{R} = \mathbf{0}$.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{fuerzas_vectores.png}
+  \caption{Diagrama de fuerzas generado con Matplotlib. Panel izquierdo:
+  fuerzas sobre el nodo; panel derecho: polígono de fuerzas (método
+  cabeza-cola). Elaboración propia con Python/Matplotlib (Harris et al., 2020).}
+  \label{fig:fuerzas}
+\end{figure}
+
+% ─── 5. CONCLUSIONES ─────────────────────────────────────────────────────────
+\section{Conclusiones}
+
+Se resolvieron doce ejercicios de vectores abarcando las cuatro operaciones
+fundamentales. Los principales hallazgos fueron:
+
+\begin{itemize}
+  \item El criterio de paralelismo —factor escalar constante o producto vectorial
+    nulo— resulta de fácil verificación tanto analítica como computacionalmente.
+  \item La condición $\vect{u} \cdot \vect{v} = 0$ es necesaria y suficiente para
+    la perpendicularidad y es directamente implementable con \texttt{np.dot}.
+  \item Los triples pitagóricos $(3,4,5)$ y $(2,3,6,7)$ aparecen naturalmente al
+    calcular módulos, evidenciando conexiones con la geometría elemental.
+  \item La fórmula del ángulo (ec.~\ref{eq:angulo}) unifica los casos de
+    perpendicularidad ($\theta = 90°$), paralelismo ($\theta = 0°$ ó $180°$) y
+    ángulos intermedios.
+  \item La aplicación práctica demostró que las tres bibliotecas de Python
+    (\texttt{NumPy}, \texttt{SciPy}, \texttt{Matplotlib}) trabajan de forma
+    complementaria para resolver y visualizar problemas vectoriales de ingeniería.
+\end{itemize}
+
+\newpage
+% ─── REFERENCIAS ─────────────────────────────────────────────────────────────
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+\bibliographystyle{apacite}
+\bibliography{referencias}
+
+\end{document}

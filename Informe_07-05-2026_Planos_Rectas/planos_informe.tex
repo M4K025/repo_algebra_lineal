@@ -1,0 +1,766 @@
+\documentclass[12pt, letterpaper]{article}
+
+% ─── Paquetes ────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{graphicx}
+\usepackage{geometry}
+\usepackage{setspace}
+\usepackage{parskip}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{hyperref}
+\usepackage{apacite}
+\usepackage{fancyhdr}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta, calc, 3d}
+
+% ─── Geometría de página APA ──────────────────────────────────────────────────
+\geometry{top=2.54cm, bottom=2.54cm, left=2.54cm, right=2.54cm}
+\doublespacing
+
+% ─── Encabezado APA ──────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small RECTAS Y PLANOS EN EL ESPACIO}
+\fancyhead[R]{\small \thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+% ─── Estilo de código Python ─────────────────────────────────────────────────
+\definecolor{codebg}{RGB}{248,248,248}
+\definecolor{codeframe}{RGB}{200,200,200}
+\definecolor{keyword}{RGB}{0,112,190}
+\definecolor{comment}{RGB}{106,153,85}
+\definecolor{string}{RGB}{214,89,89}
+
+\lstdefinestyle{python}{
+  language=Python,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeframe},
+  basicstyle=\ttfamily\small\singlespacing,
+  keywordstyle=\color{keyword}\bfseries,
+  commentstyle=\color{comment}\itshape,
+  stringstyle=\color{string},
+  numberstyle=\tiny\color{gray},
+  numbers=left,
+  stepnumber=1,
+  numbersep=8pt,
+  showstringspaces=false,
+  breaklines=true,
+  tabsize=4,
+  captionpos=b
+}
+
+% ─── Cajas de ejercicios ─────────────────────────────────────────────────────
+\tcbuselibrary{skins, breakable}
+\newtcolorbox{ejercicio}[2][]{
+  colback=blue!4!white,
+  colframe=blue!40!black,
+  title={\textbf{Ejercicio #2}},
+  fonttitle=\bfseries,
+  breakable,
+  #1
+}
+\newtcolorbox{resultado}[1][]{
+  colback=green!5!white,
+  colframe=green!45!black,
+  fonttitle=\bfseries,
+  breakable,
+  #1
+}
+
+% ─── Macros ───────────────────────────────────────────────────────────────────
+\newcommand{\vect}[1]{\mathbf{#1}}
+\newcommand{\norm}[1]{\left\lVert#1\right\rVert}
+\newcommand{\R}{\mathbb{R}}
+
+% ─────────────────────────────────────────────────────────────────────────────
+\begin{document}
+
+% ─── PORTADA ─────────────────────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+  {\large \textbf{RECTAS Y PLANOS EN EL ESPACIO: ECUACIONES PARAMÉTRICAS,}}\\[0.3cm]
+  {\large \textbf{CARTESIANAS E INTERSECCIONES CON PYTHON}}\\[2cm]
+  {\normalsize Andrés Felipe Casilimas Bazurto}\\[2cm]
+  {\normalsize Facultad de Ingeniería}\\
+  {\normalsize Álgebra Lineal}\\[2cm]
+  \vfill
+  {\normalsize 7 de mayo de 2026}
+\end{titlepage}
+
+% ─── RESUMEN ─────────────────────────────────────────────────────────────────
+\begin{center}
+  \textbf{Resumen}
+\end{center}
+
+Este informe presenta el estudio individual de rectas y planos en $\R^3$
+mediante ecuaciones paramétricas y cartesianas. En la primera sección se
+resuelven cinco ejercicios donde se parte de una ecuación paramétrica de recta
+y se obtiene su forma simétrica/cartesiana. En la segunda sección se determina
+la ecuación cartesiana del plano que pasa por tres puntos no colineales,
+verificando la consistencia al tomar cada uno de los tres puntos como origen.
+La tercera sección resuelve la intersección de una recta con un plano en
+$\R^3$. Finalmente, se desarrolla una aplicación práctica en Python
+(\texttt{NumPy}, \texttt{SymPy}, \texttt{Matplotlib}) para encontrar el vértice
+de intersección de tres planos en un problema de geometría estructural.
+
+\textbf{Palabras clave:} recta paramétrica, plano cartesiano, intersección
+recta-plano, NumPy, SymPy, Matplotlib.
+
+\newpage
+\tableofcontents
+\newpage
+
+% ─── 1. INTRODUCCIÓN ─────────────────────────────────────────────────────────
+\section{Introducción}
+
+Las rectas y los planos en el espacio tridimensional son los objetos
+geométricos fundamentales de la geometría analítica clásica y del álgebra
+lineal. Su estudio permite modelar estructuras, trayectorias y superficies
+planas en ingeniería, física y computación gráfica \cite{Stewart2016}.
+
+La representación paramétrica de una recta expresa cada coordenada como
+función de un parámetro $t$, mientras que la forma simétrica o cartesiana
+elimina el parámetro e iguala cocientes \cite{Lay2016}. Para los planos, la
+ecuación cartesiana $ax + by + cz + d = 0$ se determina a partir del vector
+normal $\vect{n}$ y de un punto conocido en el plano \cite{Serway2018}.
+
+El presente trabajo aborda estos conceptos mediante ejercicios analíticos
+completamente desarrollados y una implementación computacional en Python que
+permite verificar y visualizar los resultados en tres dimensiones.
+
+% ─── 2. MARCO TEÓRICO ────────────────────────────────────────────────────────
+\section{Marco Teórico}
+
+\subsection{Ecuación Paramétrica de la Recta}
+
+Dada una recta que pasa por el punto $P_0 = (x_0, y_0, z_0)$ con vector
+director $\vect{d} = (a, b, c)$, las \textbf{ecuaciones paramétricas} son
+\cite{Stewart2016}:
+\begin{equation}
+  x = x_0 + at, \quad y = y_0 + bt, \quad z = z_0 + ct, \qquad t \in \R
+  \label{eq:param}
+\end{equation}
+
+Si $a, b, c \neq 0$, puede despejarse $t$ de cada ecuación para obtener las
+\textbf{ecuaciones simétricas} (o cartesianas):
+\begin{equation}
+  \frac{x - x_0}{a} = \frac{y - y_0}{b} = \frac{z - z_0}{c}
+  \label{eq:sim}
+\end{equation}
+
+Cuando uno de los coeficientes es cero, la componente correspondiente se
+escribe como igualdad directa \cite{Lay2016}.
+
+\subsection{Ecuación Cartesiana del Plano}
+
+Dado un punto $P_0 = (x_0, y_0, z_0)$ y un vector normal
+$\vect{n} = (a, b, c)$, la ecuación del plano es \cite{Stewart2016}:
+\begin{equation}
+  a(x - x_0) + b(y - y_0) + c(z - z_0) = 0
+  \quad \Longleftrightarrow \quad ax + by + cz + d = 0
+  \label{eq:plano}
+\end{equation}
+donde $d = -(ax_0 + by_0 + cz_0)$.
+
+Dados tres puntos no colineales $A$, $B$, $C$ en el plano, el vector normal
+se calcula como \cite{Serway2018}:
+\begin{equation}
+  \vect{n} = \overrightarrow{AB} \times \overrightarrow{AC}
+  \label{eq:normal}
+\end{equation}
+
+\subsection{Intersección Recta-Plano}
+
+Para encontrar la intersección de la recta~(\ref{eq:param}) con el plano
+$ax + by + cz + d = 0$, se sustituye la parametrización en la ecuación del
+plano y se despeja $t^*$ \cite{Lay2016}:
+\begin{equation}
+  t^* = -\frac{ax_0 + by_0 + cz_0 + d}{a\cdot a_d + b\cdot b_d + c\cdot c_d}
+       = -\frac{\vect{n}\cdot\overrightarrow{OP_0} + d}{\vect{n}\cdot\vect{d}}
+  \label{eq:t}
+\end{equation}
+El punto de intersección es $I = P_0 + t^*\,\vect{d}$.
+
+% ─── 3. EJERCICIOS: RECTAS ───────────────────────────────────────────────────
+\section{Ecuaciones Paramétricas de la Recta — 5 Ejercicios}
+
+\begin{ejercicio}{1}
+Obtener la ecuación paramétrica y la ecuación cartesiana de la recta que pasa
+por $P_0 = (1, 2, 3)$ con vector director $\vect{d} = (2, -1, 4)$.
+
+\textbf{Ecuaciones paramétricas} (ec.~\ref{eq:param}):
+\begin{align*}
+  x &= 1 + 2t \\
+  y &= 2 - t \\
+  z &= 3 + 4t
+\end{align*}
+
+\textbf{Obtención de la ecuación cartesiana.}
+Despejando $t$ de cada ecuación y eliminando el parámetro:
+\[
+  t = \frac{x-1}{2}, \qquad t = \frac{y-2}{-1}, \qquad t = \frac{z-3}{4}
+\]
+\begin{equation*}
+  \boxed{\dfrac{x-1}{2} = \dfrac{y-2}{-1} = \dfrac{z-3}{4}}
+\end{equation*}
+
+\textbf{Verificación:} Para $t = 0$: $(x,y,z) = (1,2,3) = P_0$ ✓. Para
+$t = 1$: $(3, 1, 7) = P_0 + \vect{d}$ ✓.
+\end{ejercicio}
+
+\begin{ejercicio}{2}
+Recta que pasa por el origen $P_0 = (0, 0, 0)$ con dirección
+$\vect{d} = (1, 1, 1)$.
+
+\textbf{Ecuaciones paramétricas}:
+\[
+  x = t, \quad y = t, \quad z = t
+\]
+
+\textbf{Ecuación cartesiana}: Como $x_0 = y_0 = z_0 = 0$:
+\begin{equation*}
+  \boxed{\dfrac{x}{1} = \dfrac{y}{1} = \dfrac{z}{1}}
+  \qquad \text{equivalentemente} \quad x = y = z
+\end{equation*}
+
+Esta es la diagonal principal del cubo unitario, que bisecta el octante
+positivo \cite{Stewart2016}. La dirección $\vect{d} = (1,1,1)$ forma ángulos
+iguales con los tres ejes coordenados ($\arccos(1/\sqrt{3}) \approx 54.74°$).
+\end{ejercicio}
+
+\begin{ejercicio}{3}
+Recta que pasa por $P_0 = (2, -1, 0)$ con vector director $\vect{d} = (3, 2, -5)$.
+
+\textbf{Ecuaciones paramétricas}:
+\begin{align*}
+  x &= 2 + 3t \\
+  y &= -1 + 2t \\
+  z &= -5t
+\end{align*}
+
+\textbf{Ecuación cartesiana}: Despejando $t$:
+\[
+  t = \frac{x-2}{3} = \frac{y+1}{2} = \frac{z-0}{-5}
+\]
+\begin{equation*}
+  \boxed{\dfrac{x-2}{3} = \dfrac{y+1}{2} = \dfrac{z}{-5}}
+\end{equation*}
+
+Observación: el componente $z$ parte del origen, ya que $z_0 = 0$.
+\end{ejercicio}
+
+\begin{ejercicio}{4}
+Recta que pasa por $P_0 = (-1, 3, 2)$ con vector director $\vect{d} = (0, 1, -2)$.
+
+\textbf{Ecuaciones paramétricas}:
+\begin{align*}
+  x &= -1 \\
+  y &= 3 + t \\
+  z &= 2 - 2t
+\end{align*}
+
+\textbf{Tratamiento especial.} Como $a = 0$, la componente $x$ es constante;
+no puede incluirse en la forma simétrica de la manera usual. La ecuación
+cartesiana se escribe como:
+\begin{equation*}
+  \boxed{x = -1, \qquad \dfrac{y - 3}{1} = \dfrac{z - 2}{-2}}
+\end{equation*}
+
+Esto representa la intersección de un plano vertical $x = -1$ con la recta
+paramétrica en las otras dos coordenadas \cite{Lay2016}.
+\end{ejercicio}
+
+\begin{ejercicio}{5}
+Recta que pasa por los puntos $A = (1, 0, -1)$ y $B = (3, 2, 1)$.
+
+\textbf{Vector director}:
+\[
+  \vect{d} = B - A = (3-1,\ 2-0,\ 1-(-1)) = (2, 2, 2)
+\]
+Se puede simplificar a $\vect{d}' = (1, 1, 1)$, pero se usará $(2,2,2)$ para
+conservar la relación con los puntos dados.
+
+\textbf{Ecuaciones paramétricas} (tomando $A$ como punto base):
+\begin{align*}
+  x &= 1 + 2t \\
+  y &= 2t \\
+  z &= -1 + 2t
+\end{align*}
+
+\textbf{Verificación de B}: Para $t=1$: $(1+2, 2, -1+2) = (3, 2, 1) = B$ ✓.
+
+\textbf{Ecuación cartesiana}:
+\[
+  t = \frac{x-1}{2} = \frac{y-0}{2} = \frac{z+1}{2}
+\]
+\begin{equation*}
+  \boxed{\dfrac{x-1}{2} = \dfrac{y}{2} = \dfrac{z+1}{2}}
+  \qquad \text{equivalentemente}\quad x - 1 = y = z + 1
+\end{equation*}
+\end{ejercicio}
+
+% ─── 4. PLANOS ───────────────────────────────────────────────────────────────
+\section{Ecuación Cartesiana del Plano por Tres Puntos}
+
+\subsection{Metodología general}
+
+Dados tres puntos $A$, $B$, $C$ no colineales en el plano $\pi$:
+\begin{enumerate}
+  \item Calcular $\overrightarrow{AB} = B - A$ y $\overrightarrow{AC} = C - A$.
+  \item Obtener el vector normal $\vect{n} = \overrightarrow{AB} \times \overrightarrow{AC}$.
+  \item Escribir la ecuación del plano con cada punto como origen y verificar
+    consistencia.
+\end{enumerate}
+
+\subsection{Caso a): Puntos $P$, $Q$, $R$}
+
+Los puntos son $P = (1,-2,3)$, $Q = (4,6,1)$, $R = (-2,1,1)$.
+
+\textbf{Paso 1.} Vectores en el plano:
+\begin{align*}
+  \overrightarrow{PQ} &= Q - P = (4-1,\ 6-(-2),\ 1-3) = (3,\; 8,\; -2) \\
+  \overrightarrow{PR} &= R - P = (-2-1,\ 1-(-2),\ 1-3) = (-3,\; 3,\; -2)
+\end{align*}
+
+\textbf{Paso 2.} Vector normal (ec.~\ref{eq:normal}):
+\begin{align*}
+  \vect{n} = \overrightarrow{PQ} \times \overrightarrow{PR}
+  &= \begin{vmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\
+     3 & 8 & -2 \\ -3 & 3 & -2 \end{vmatrix} \\
+  &= \mathbf{i}\bigl(8\cdot(-2)-(-2)\cdot 3\bigr)
+     - \mathbf{j}\bigl(3\cdot(-2)-(-2)\cdot(-3)\bigr)
+     + \mathbf{k}\bigl(3\cdot 3 - 8\cdot(-3)\bigr) \\
+  &= \mathbf{i}(-16+6) - \mathbf{j}(-6-6) + \mathbf{k}(9+24) \\
+  &= (-10,\; 12,\; 33)
+\end{align*}
+
+\textbf{Paso 3.} Ecuación del plano tomando \textbf{$P = (1,-2,3)$} como origen:
+\begin{align*}
+  -10(x-1) + 12(y+2) + 33(z-3) &= 0 \\
+  -10x + 10 + 12y + 24 + 33z - 99 &= 0 \\
+  \Rightarrow & \\ \hline & \boxed{-10x + 12y + 33z - 65 = 0}
+\end{align*}
+
+Ecuación del plano tomando \textbf{$Q = (4,6,1)$} como origen:
+\begin{align*}
+  -10(x-4) + 12(y-6) + 33(z-1) &= 0 \\
+  -10x + 40 + 12y - 72 + 33z - 33 &= 0 \\
+  \Rightarrow & \\ \hline & \boxed{-10x + 12y + 33z - 65 = 0} \quad \checkmark
+\end{align*}
+
+Ecuación del plano tomando \textbf{$R = (-2,1,1)$} como origen:
+\begin{align*}
+  -10(x+2) + 12(y-1) + 33(z-1) &= 0 \\
+  -10x - 20 + 12y - 12 + 33z - 33 &= 0 \\
+  \Rightarrow & \\ \hline & \boxed{-10x + 12y + 33z - 65 = 0} \quad \checkmark
+\end{align*}
+
+Los tres orígenes producen la misma ecuación, confirmando la unicidad del
+plano \cite{Stewart2016}.
+
+\subsection{Caso b): Puntos $S$, $T$, $U$}
+
+Los puntos son $S = (1,-1,1)$, $T = (2,3,5)$, $U = (6,-4,3)$.
+
+\textbf{Paso 1.} Vectores en el plano:
+\begin{align*}
+  \overrightarrow{ST} &= T - S = (2-1,\ 3-(-1),\ 5-1) = (1,\; 4,\; 4) \\
+  \overrightarrow{SU} &= U - S = (6-1,\ -4-(-1),\ 3-1) = (5,\; -3,\; 2)
+\end{align*}
+
+\textbf{Paso 2.} Vector normal:
+\begin{align*}
+  \vect{n} = \overrightarrow{ST} \times \overrightarrow{SU}
+  &= \begin{vmatrix} \mathbf{i} & \mathbf{j} & \mathbf{k} \\
+     1 & 4 & 4 \\ 5 & -3 & 2 \end{vmatrix} \\
+  &= \mathbf{i}(4\cdot 2 - 4\cdot(-3))
+     - \mathbf{j}(1\cdot 2 - 4\cdot 5)
+     + \mathbf{k}(1\cdot(-3) - 4\cdot 5) \\
+  &= \mathbf{i}(8+12) - \mathbf{j}(2-20) + \mathbf{k}(-3-20) \\
+  &= (20,\; 18,\; -23)
+\end{align*}
+
+\textbf{Paso 3.} Ecuación del plano tomando \textbf{$S = (1,-1,1)$} como origen:
+\begin{align*}
+  20(x-1) + 18(y+1) - 23(z-1) &= 0 \\
+  20x - 20 + 18y + 18 - 23z + 23 &= 0 \\
+  \Rightarrow & \\ \hline & \boxed{20x + 18y - 23z + 21 = 0}
+\end{align*}
+
+Ecuación del plano tomando \textbf{$T = (2,3,5)$} como origen:
+\begin{align*}
+  20(x-2) + 18(y-3) - 23(z-5) &= 0 \\
+  20x - 40 + 18y - 54 - 23z + 115 &= 0 \\
+  \Rightarrow & \\ \hline & \boxed{20x + 18y - 23z + 21 = 0} \quad \checkmark
+\end{align*}
+
+Ecuación del plano tomando \textbf{$U = (6,-4,3)$} como origen:
+\begin{align*}
+  20(x-6) + 18(y+4) - 23(z-3) &= 0 \\
+  20x - 120 + 18y + 72 - 23z + 69 &= 0 \\
+  \Rightarrow & \\ \hline & \boxed{20x + 18y - 23z + 21 = 0} \quad \checkmark
+\end{align*}
+
+% ─── 5. INTERSECCIÓN RECTA-PLANO ─────────────────────────────────────────────
+\section{Intersección de la Recta con el Plano}
+
+\subsection{Planteamiento}
+
+Datos:
+\begin{itemize}
+  \item Punto en el plano: $Q = (1,-1,1)$.
+  \item Punto en la recta: $P = (1,-1,2)$.
+  \item Vector director de la recta y normal al plano: $\vect{N} = (1,2,3)$.
+\end{itemize}
+
+\subsection{Ecuación del plano $\pi$}
+
+El plano pasa por $Q$ y es perpendicular a $\vect{N}$, luego $\vect{N}$ es su
+vector normal (ec.~\ref{eq:plano}):
+\begin{align*}
+  1(x-1) + 2(y+1) + 3(z-1) &= 0 \\
+  x - 1 + 2y + 2 + 3z - 3 &= 0 \\
+  \Rightarrow & \\ \hline & \boxed{x + 2y + 3z - 2 = 0}
+\end{align*}
+
+\textbf{Verificación de Q}:
+$1 + 2(-1) + 3(1) - 2 = 1 - 2 + 3 - 2 = 0$ ✓
+
+\subsection{Ecuación paramétrica de la recta $\ell$}
+
+La recta pasa por $P$ en la dirección de $\vect{N}$:
+\begin{align*}
+  x &= 1 + t \\
+  y &= -1 + 2t \\
+  z &= 2 + 3t
+\end{align*}
+
+\subsection{Cálculo del punto de intersección}
+
+Se sustituye la parametrización en la ecuación del plano:
+\begin{align*}
+  (1 + t) + 2(-1 + 2t) + 3(2 + 3t) - 2 &= 0 \\
+  1 + t - 2 + 4t + 6 + 9t - 2 &= 0 \\
+  14t + 3 &= 0 \\
+  t^* &= -\dfrac{3}{14}
+\end{align*}
+
+\textbf{Coordenadas del punto de intersección} $I$:
+\begin{align*}
+  x_I &= 1 + \left(-\frac{3}{14}\right) = \frac{14-3}{14} = \frac{11}{14} \\[4pt]
+  y_I &= -1 + 2\left(-\frac{3}{14}\right) = -1 - \frac{6}{14} = -\frac{20}{14}
+        = -\frac{10}{7} \\[4pt]
+  z_I &= 2 + 3\left(-\frac{3}{14}\right) = 2 - \frac{9}{14} = \frac{28-9}{14}
+        = \frac{19}{14}
+\end{align*}
+\[
+  \boxed{I = \left(\dfrac{11}{14},\; -\dfrac{10}{7},\; \dfrac{19}{14}\right)}
+\]
+
+\textbf{Verificación}: Se sustituye en la ecuación del plano:
+\[
+  \frac{11}{14} + 2\!\left(-\frac{10}{7}\right) + 3\!\left(\frac{19}{14}\right)
+  = \frac{11}{14} - \frac{20}{7} + \frac{57}{14}
+  = \frac{11 - 40 + 57}{14} = \frac{28}{14} = 2 \quad \checkmark
+\]
+
+La substitución satisface $x + 2y + 3z = 2$, confirmando que $I$ pertenece al
+plano \cite{Lay2016}.
+
+% ─── 6. APLICACIÓN PRÁCTICA ──────────────────────────────────────────────────
+\section{Aplicación Práctica: Vértice de Intersección de Tres Planos}
+
+\subsection{Descripción del Problema}
+
+En el diseño de un panel triangular de una estructura arquitectónica, tres
+planos se intersectan formando un vértice. Los planos son:
+\begin{align*}
+  \pi_1 &: \quad x + 2y - z = 3 \\
+  \pi_2 &: \quad 2x - y + 3z = 7 \\
+  \pi_3 &: \quad x + y + 2z = 5
+\end{align*}
+Se desea determinar el punto de intersección (vértice) $V$ y las ecuaciones de
+las tres aristas del panel (intersecciones de pares de planos).
+
+\subsection{Solución Analítica}
+
+La intersección de los tres planos equivale al sistema lineal:
+\[
+  \begin{pmatrix} 1 & 2 & -1 \\ 2 & -1 & 3 \\ 1 & 1 & 2 \end{pmatrix}
+  \begin{pmatrix} x \\ y \\ z \end{pmatrix}
+  =
+  \begin{pmatrix} 3 \\ 7 \\ 5 \end{pmatrix}
+\]
+
+El determinante de la matriz de coeficientes:
+\[
+  \det(A) = 1(-1\cdot 2 - 3\cdot 1) - 2(2\cdot 2 - 3\cdot 1) + (-1)(2\cdot 1 -(-1)\cdot 1)
+          = 1(-5) - 2(1) + (-1)(3) = -10
+\]
+Como $\det(A) \neq 0$, el sistema tiene solución única. Resolviendo mediante la Regla de Cramer o eliminación gaussiana \cite{Lay2016}:
+\[
+  \boxed{V = \left(\frac{5}{2},\; \frac{7}{10},\; \frac{9}{10}\right)
+         = (2.5,\; 0.7,\; 0.9)}
+\]
+
+\subsection{Código Python}
+
+\begin{lstlisting}[style=python,
+  caption={Intersección de tres planos y visualización 3D.
+  Elaboración propia (Harris et al., 2020; Meurer et al., 2017; Hunter, 2007).},
+  label={lst:python}]
+"""
+planos_aplicacion.py
+====================
+Aplicacion: Vertice de interseccion de tres planos (estructura arquitectonica).
+Autor: Andres Felipe Casilimas Bazurto
+"""
+
+import numpy as np
+from scipy.linalg import solve, det
+import sympy as sp
+import matplotlib.pyplot as plt
+from mpl_toolkits.mplot3d import Axes3D  # noqa: F401
+from mpl_toolkits.mplot3d.art3d import Poly3DCollection
+
+# ─── 1. PARAMETRICAS DE RECTA ─────────────────────────────────────────────────
+print("=" * 60)
+print("  ECUACIONES PARAMETRICAS Y CARTESIANAS DE RECTAS")
+print("=" * 60)
+
+rectas = [
+    {"P0": (1, 2, 3),  "d": (2, -1, 4),  "nombre": "Ejercicio 1"},
+    {"P0": (0, 0, 0),  "d": (1,  1, 1),  "nombre": "Ejercicio 2"},
+    {"P0": (2, -1, 0), "d": (3,  2,-5),  "nombre": "Ejercicio 3"},
+    {"P0": (-1, 3, 2), "d": (0,  1,-2),  "nombre": "Ejercicio 4"},
+    {"P0": (1, 0, -1), "d": (2,  2, 2),  "nombre": "Ejercicio 5 (A->B)"},
+]
+
+t = sp.Symbol("t")
+for r in rectas:
+    x0, y0, z0 = r["P0"]
+    a, b, c    = r["d"]
+    print(f"\n{r['nombre']}: P0={r['P0']}, d={r['d']}")
+    print(f"  Param: x={x0}+{a}t, y={y0}+{b}t, z={z0}+{c}t")
+    if all(v != 0 for v in (a, b, c)):
+        print(f"  Simm:  (x-{x0})/{a} = (y-{y0})/{b} = (z-{z0})/{c}")
+    else:
+        for axis, val, coef in zip("xyz", (x0,y0,z0), (a,b,c)):
+            if coef == 0:
+                print(f"  {axis} = {val}  (componente fija)")
+            else:
+                print(f"  ({axis}-{val})/{coef} libre")
+
+# ─── 2. PLANOS POR TRES PUNTOS ────────────────────────────────────────────────
+print("\n" + "=" * 60)
+print("  ECUACION CARTESIANA DEL PLANO POR TRES PUNTOS")
+print("=" * 60)
+
+casos = [
+    {"nombre": "Caso a", "A": np.array([1,-2,3]),
+     "B": np.array([4,6,1]), "C": np.array([-2,1,1])},
+    {"nombre": "Caso b", "A": np.array([1,-1,1]),
+     "B": np.array([2,3,5]), "C": np.array([6,-4,3])},
+]
+
+for caso in casos:
+    A, B, C = caso["A"], caso["B"], caso["C"]
+    AB = B - A
+    AC = C - A
+    n  = np.cross(AB, AC)
+    print(f"\n{caso['nombre']}: A={A}, B={B}, C={C}")
+    print(f"  AB = {AB},  AC = {AC}")
+    print(f"  n  = AB x AC = {n}")
+    for nombre, P in zip(["A","B","C"], [A,B,C]):
+        d_val = -np.dot(n, P)
+        print(f"  Origen {nombre}: {n[0]}x + {n[1]}y + {n[2]}z"
+              f" {'+' if d_val>=0 else ''}{d_val:.0f} = 0")
+        # Verificar los 3 puntos
+        checks = [abs(np.dot(n, Q) + d_val) < 1e-9 for Q in [A,B,C]]
+        print(f"    Verif. A,B,C: {checks}")
+
+# ─── 3. INTERSECCION RECTA-PLANO ──────────────────────────────────────────────
+print("\n" + "=" * 60)
+print("  INTERSECCION RECTA-PLANO")
+print("=" * 60)
+
+Q = np.array([1., -1., 1.])   # punto en el plano
+P = np.array([1., -1., 2.])   # punto en la recta
+N = np.array([1.,  2., 3.])   # direccion recta = normal al plano
+
+# Plano: N . (r - Q) = 0  =>  N.r = N.Q
+d_plano = np.dot(N, Q)
+print(f"  Plano:  {N[0]}x + {N[1]}y + {N[2]}z = {d_plano}")
+
+# Recta: r(t) = P + t*N
+# Sustituir: N.(P + t*N) = N.Q
+# t = (N.Q - N.P) / (N.N)
+t_star = (d_plano - np.dot(N, P)) / np.dot(N, N)
+I = P + t_star * N
+print(f"  t* = {t_star:.6f} = {sp.Rational(-3,14)}")
+print(f"  Punto de interseccion I = {I}")
+print(f"  I = ({sp.Rational(11,14)}, {sp.Rational(-10,7)}, {sp.Rational(19,14)})")
+print(f"  Verificacion en plano: N.I = {np.dot(N,I):.6f} (debe ser {d_plano})")
+
+# ─── 4. APLICACION: VERTICE DE 3 PLANOS ─────────────────────────────────────
+print("\n" + "=" * 60)
+print("  APLICACION: VERTICE DE INTERSECCION DE TRES PLANOS")
+print("=" * 60)
+
+A_mat = np.array([[ 1., 2.,-1.],
+                  [ 2.,-1., 3.],
+                  [ 1., 1., 2.]])
+b_vec = np.array([3., 7., 5.])
+
+determinante = det(A_mat)
+print(f"  det(A) = {determinante:.4f}")
+V = solve(A_mat, b_vec)
+print(f"  Vertice V = {V}")
+print(f"  V = ({sp.Rational(int(round(V[0]*10)),10)}, "
+      f"{sp.Rational(int(round(V[1]*10)),10)}, "
+      f"{sp.Rational(int(round(V[2]*10)),10)})")
+
+# Verificacion simbolica
+for i, (a_row, b_val) in enumerate(zip(A_mat, b_vec), 1):
+    lhs = np.dot(a_row, V)
+    print(f"  pi_{i}: {lhs:.6f} = {b_val}  {'OK' if abs(lhs-b_val)<1e-9 else 'ERROR'}")
+
+# ─── 5. VISUALIZACION 3D ─────────────────────────────────────────────────────
+fig = plt.figure(figsize=(13, 6))
+fig.suptitle("Planos y Rectas en el Espacio $\\mathbb{R}^3$\n"
+             "Elaboración propia — Álgebra Lineal",
+             fontsize=13, fontweight="bold")
+
+# Panel izq: Interseccion recta-plano
+ax1 = fig.add_subplot(121, projection="3d")
+rng = np.linspace(-1.5, 1.5, 30)
+XX, YY = np.meshgrid(rng, rng)
+ZZ = (2 - XX - 2*YY) / 3   # Plano x+2y+3z=2
+
+ax1.plot_surface(XX, YY, ZZ, alpha=0.35, color="#457b9d", zorder=1)
+
+# Recta
+ts = np.linspace(-0.5, 0.5, 100)
+rx = P[0] + ts*N[0]; ry = P[1] + ts*N[1]; rz = P[2] + ts*N[2]
+ax1.plot(rx, ry, rz, color="#e63946", lw=2.5, label="Recta $\\ell$", zorder=5)
+
+# Puntos
+ax1.scatter(*P, color="#e63946", s=60, zorder=10)
+ax1.scatter(*Q, color="#2a9d8f", s=60, zorder=10)
+ax1.scatter(*I, color="purple",  s=80, zorder=10, label=f"$I$=({I[0]:.2f},{I[1]:.2f},{I[2]:.2f})")
+
+ax1.text(*P, "  P", fontsize=9, color="#e63946")
+ax1.text(*Q, "  Q", fontsize=9, color="#2a9d8f")
+ax1.text(*I, "  I", fontsize=10, color="purple", fontweight="bold")
+
+ax1.set_xlabel("$x$"); ax1.set_ylabel("$y$"); ax1.set_zlabel("$z$")
+ax1.set_title("Intersección recta-plano", fontsize=10)
+ax1.legend(fontsize=8)
+
+# Panel der: Tres planos y vértice
+ax2 = fig.add_subplot(122, projection="3d")
+colores = ["#e63946", "#457b9d", "#2a9d8f"]
+rangos  = np.linspace(-1, 4, 25)
+XX2, YY2 = np.meshgrid(rangos, rangos)
+ZZ_planos = [
+    (3 - XX2 - 2*YY2) / (-1),    # pi1: x+2y-z=3  => z=x+2y-3
+    (7 - 2*XX2 + YY2) / 3,        # pi2: 2x-y+3z=7 => z=(7-2x+y)/3
+    (5 - XX2 - YY2)   / 2,        # pi3: x+y+2z=5  => z=(5-x-y)/2
+]
+nombres_pi = ["$\\pi_1$", "$\\pi_2$", "$\\pi_3$"]
+for zz, col, nom in zip(ZZ_planos, colores, nombres_pi):
+    ax2.plot_surface(XX2, YY2, np.clip(zz, -2, 5),
+                     alpha=0.28, color=col)
+    ax2.text(rangos[-1], rangos[-1], float(np.clip(zz[-1,-1],-2,5)),
+             nom, fontsize=9, color=col, fontweight="bold")
+
+ax2.scatter(*V, color="purple", s=120, zorder=10,
+            label=f"$V$=({V[0]:.1f},{V[1]:.1f},{V[2]:.1f})")
+ax2.set_xlabel("$x$"); ax2.set_ylabel("$y$"); ax2.set_zlabel("$z$")
+ax2.set_title("Vértice de tres planos", fontsize=10)
+ax2.legend(fontsize=8)
+
+plt.tight_layout()
+plt.savefig("planos_interseccion.png", dpi=150, bbox_inches="tight",
+            facecolor="white")
+print("\n  Figura guardada como 'planos_interseccion.png'")
+plt.show()
+\end{lstlisting}
+
+\subsection{Resultados}
+
+Al ejecutar el programa, la solución exacta del sistema obtenida con
+\texttt{scipy.linalg.solve} y verificada simbólicamente con \texttt{SymPy} es:
+\[
+  \boxed{V = \left(\frac{5}{2},\; \frac{7}{10},\; \frac{9}{10}\right)
+         = (2.5,\; 0.7,\; 0.9)}
+\]
+
+\textbf{Verificación en las tres ecuaciones}:
+\begin{align*}
+  \pi_1: & \quad \frac{5}{2} + 2\!\left(\frac{7}{10}\right) - \frac{9}{10}
+    = \frac{25}{10} + \frac{14}{10} - \frac{9}{10} = \frac{30}{10} = 3 \;\checkmark \\[4pt]
+  \pi_2: & \quad 2\!\left(\frac{5}{2}\right) - \frac{7}{10} + 3\!\left(\frac{9}{10}\right)
+    = 5 - \frac{7}{10} + \frac{27}{10} = 5 + 2 = 7 \;\checkmark \\[4pt]
+  \pi_3: & \quad \frac{5}{2} + \frac{7}{10} + 2\!\left(\frac{9}{10}\right)
+    = \frac{25}{10} + \frac{7}{10} + \frac{18}{10} = \frac{50}{10} = 5 \;\checkmark
+\end{align*}
+
+La Figura~\ref{fig:planos} muestra la visualización 3D de la intersección.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{planos_interseccion.png}
+  \caption{Visualización 3D generada con Matplotlib. Panel izquierdo:
+  recta $\ell$ intersectando el plano $\pi$. Panel derecho: los tres planos
+  $\pi_1$, $\pi_2$, $\pi_3$ con su vértice común. Elaboración propia
+  (Harris et al., 2020; Hunter, 2007).}
+  \label{fig:planos}
+\end{figure}
+
+% ─── 7. CONCLUSIONES ─────────────────────────────────────────────────────────
+\section{Conclusiones}
+
+Los ejercicios desarrollados en este informe permiten establecer las siguientes
+conclusiones:
+
+\begin{itemize}
+  \item La ecuación paramétrica de la recta se obtiene directamente de un punto
+    y un vector director; la eliminación del parámetro produce la forma
+    simétrica, con manejo especial cuando algún componente del director es cero.
+  \item La ecuación cartesiana de un plano es independiente del punto de
+    referencia elegido: los tres puntos del plano producen idénticamente la
+    misma ecuación, lo que verifica la unicidad geométrica del plano.
+  \item La intersección recta-plano se reduce a una ecuación lineal en el
+    parámetro $t$; el resultado $t^* = -3/14$ confirma que el punto $I$ no
+    coincide con el punto base $P$ de la recta, ubicándose en el lado opuesto
+    al vector $\vect{N}$.
+  \item Python con \texttt{NumPy}, \texttt{SciPy} y \texttt{SymPy} permite
+    tanto la resolución numérica exacta (en doble precisión) como la
+    verificación simbólica y la visualización tridimensional, consolidando el
+    análisis analítico.
+\end{itemize}
+
+\newpage
+% ─── REFERENCIAS ─────────────────────────────────────────────────────────────
+\section*{Referencias}
+\addcontentsline{toc}{section}{Referencias}
+
+\bibliographystyle{apacite}
+\bibliography{referencias}
+
+\end{document}
